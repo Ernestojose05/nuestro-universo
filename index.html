@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#060412" />
+  <title>Mi universo brilla contigo ✨ | Feliz Cumpleaños</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Escenario principal inmersivo a pantalla completa -->
+  <main id="universe-stage" aria-label="Galaxia interactiva de amor">
+    <!-- Lienzo 3D: nebulosa, estrellas, galaxia espiral, corazón de partículas y estrellas fugaces -->
+    <canvas id="galaxy-canvas" aria-hidden="true"></canvas>
+
+    <!-- Capa 3D proyectada para fotos flotantes, frases y la estrella final -->
+    <div id="universe-layer" aria-label="Recuerdos y frases del universo"></div>
+
+    <!-- Viñeta suave para dirigir la mirada hacia el corazón y el centro galáctico -->
+    <div class="cosmic-vignette" aria-hidden="true"></div>
+
+    <!-- Encabezado poético superior (aparece al revelarse el universo) -->
+    <header class="cosmic-header intro-hud-hidden">
+      <h1 id="main-title" class="cosmic-title">Mi universo brilla contigo</h1>
+      <p id="main-subtitle" class="cosmic-subtitle">
+        Cada estrella guarda un poquito de lo que siento por ti
+      </p>
+    </header>
+
+    <!-- Controles discretos para acercar, alejar y centrar el universo -->
+    <div class="universe-controls intro-hud-hidden" aria-label="Controles de vista">
+      <button
+        id="zoom-in-btn"
+        class="control-circle-btn"
+        type="button"
+        aria-label="Acercar universo"
+        title="Acercar"
+      >
+        +
+      </button>
+      <button
+        id="zoom-out-btn"
+        class="control-circle-btn"
+        type="button"
+        aria-label="Alejar universo"
+        title="Alejar"
+      >
+        −
+      </button>
+      <button
+        id="reset-view-btn"
+        class="control-circle-btn"
+        type="button"
+        aria-label="Restablecer vista"
+        title="Restablecer vista"
+      >
+        ↺
+      </button>
+    </div>
+
+    <!-- Burbuja delicada para mostrar el mensaje de la estrella fugaz atrapada -->
+    <div
+      id="star-message-toast"
+      class="star-toast"
+      role="status"
+      aria-live="polite"
+      aria-hidden="true"
+    >
+      <span class="star-toast-eyebrow">✦ Deseo atrapado</span>
+      <p id="star-toast-text" class="star-toast-text"></p>
+    </div>
+
+    <!-- Aviso discreto para validación de archivo o errores -->
+    <div
+      id="feedback-toast"
+      class="feedback-toast"
+      role="alert"
+      aria-live="assertive"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Zona inferior: pista efímera y botón especial de la foto número 14 -->
+    <div class="bottom-hud intro-hud-hidden">
+      <p id="gesture-hint" class="gesture-hint"></p>
+
+      <!-- Input oculto para abrir la galería / cámara del teléfono -->
+      <input
+        id="final-photo-input"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif,image/*"
+        aria-label="Seleccionar foto final de cumpleaños"
+      />
+
+      <!-- Botón inicial antes de subir la foto 14 -->
+      <button id="add-star-btn" class="add-star-btn" type="button">
+        <span id="add-star-btn-title" class="add-star-btn-title">
+          ✨ Añade nuestra última estrella
+        </span>
+        <span id="add-star-btn-sub" class="add-star-btn-sub">
+          Completa nuestro universo con tu foto de cumpleaños
+        </span>
+      </button>
+
+      <!-- Acciones elegantes una vez que la foto 14 ya forma parte del universo -->
+      <div id="completed-actions" class="completed-actions" hidden>
+        <button id="open-final-message-btn" class="action-pill action-pill-primary" type="button">
+          💌 Leer mi mensaje
+        </button>
+        <button
+          id="change-final-photo-btn"
+          class="action-pill action-pill-secondary"
+          type="button"
+          aria-label="Cambiar foto final"
+          title="Cambiar foto"
+        >
+          📷 <span id="change-final-photo-label">Cambiar foto</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Lightbox para ver cada recuerdo en detalle sin recortes -->
+  <div
+    id="photo-modal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="photo-modal-title"
+    hidden
+  >
+    <div class="modal-backdrop" data-close-modal="photo"></div>
+    <article class="photo-modal-card">
+      <button
+        id="photo-modal-close"
+        class="modal-close-btn"
+        type="button"
+        aria-label="Cerrar recuerdo"
+      >
+        ✕
+      </button>
+
+      <div class="photo-modal-media-wrap">
+        <img id="photo-modal-img" class="photo-modal-img" src="" alt="" />
+        <div id="photo-modal-placeholder" class="photo-modal-placeholder" hidden>
+          <span class="placeholder-star">✦</span>
+          <p>Foto en espera</p>
+        </div>
+      </div>
+
+      <div class="photo-modal-body">
+        <span id="photo-modal-badge" class="photo-modal-badge"></span>
+        <h2 id="photo-modal-title" class="photo-modal-title"></h2>
+        <p id="photo-modal-note" class="photo-modal-note"></p>
+      </div>
+
+      <div class="photo-modal-nav">
+        <button id="photo-prev-btn" class="modal-nav-btn" type="button" aria-label="Recuerdo anterior">
+          ‹ Anterior
+        </button>
+        <button id="photo-next-btn" class="modal-nav-btn" type="button" aria-label="Siguiente recuerdo">
+          Siguiente ›
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <!-- Modal de vista previa y confirmación de la foto número 14 -->
+  <div
+    id="final-preview-modal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="preview-modal-title"
+    hidden
+  >
+    <div class="modal-backdrop" data-close-modal="preview"></div>
+    <article class="preview-modal-card">
+      <button
+        id="preview-modal-close"
+        class="modal-close-btn"
+        type="button"
+        aria-label="Cancelar vista previa"
+      >
+        ✕
+      </button>
+
+      <span class="preview-modal-eyebrow">✦ Estrella 14 · Vista previa</span>
+      <h2 id="preview-modal-title" class="preview-modal-title">
+        ¿Lista para sumarla a nuestro universo?
+      </h2>
+      <p id="preview-modal-subtitle" class="preview-modal-subtitle">
+        Así brillará como nuestra estrella número 14.
+      </p>
+
+      <div class="preview-modal-media-wrap">
+        <img
+          id="pending-photo-img"
+          class="preview-modal-img"
+          src=""
+          alt="Vista previa de nuestra última estrella"
+        />
+      </div>
+
+      <div class="preview-modal-actions">
+        <button id="confirm-final-photo-btn" class="final-continue-btn" type="button">
+          ✨ Confirmar e integrar
+        </button>
+        <button id="retry-final-photo-btn" class="preview-retry-btn" type="button">
+          Elegir otra foto
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <!-- Modal de sorpresa final desbloqueada al subir la foto 14 -->
+  <div
+    id="final-message-modal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="final-message-title"
+    hidden
+  >
+    <div class="modal-backdrop" data-close-modal="final"></div>
+    <article class="final-modal-card">
+      <button
+        id="final-modal-close"
+        class="modal-close-btn"
+        type="button"
+        aria-label="Cerrar mensaje final"
+      >
+        ✕
+      </button>
+
+      <div class="final-preview-halo">
+        <img
+          id="final-preview-img"
+          class="final-preview-img"
+          src=""
+          alt="Nuestra última estrella"
+        />
+      </div>
+
+      <span id="final-message-eyebrow" class="final-message-eyebrow"></span>
+      <h2 id="final-message-title" class="final-message-title"></h2>
+
+      <div id="final-message-paragraphs" class="final-message-paragraphs"></div>
+
+      <p id="final-message-signature" class="final-message-signature"></p>
+
+      <button id="final-continue-btn" class="final-continue-btn" type="button">
+        Seguir explorando nuestro universo
+      </button>
+    </article>
+  </div>
+
+  <!-- Primero el contenido editable y después el motor del universo -->
+  <script src="content.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
